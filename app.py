@@ -137,9 +137,10 @@ def is_allowed_audio_filename(filename: str) -> bool:
 
 # ------------------ DB Connection ------------------
 def get_db_config():
-    """Read DB config from environment (for Docker/production). Fallbacks for local dev."""
-    return {
+    """Read DB config from environment."""
+    config = {
         "host": os.environ.get("MYSQL_HOST", "127.0.0.1"),
+        "port": int(os.environ.get("MYSQL_PORT", "3306")),
         "user": os.environ.get("MYSQL_USER", "root"),
         "password": os.environ.get("MYSQL_PASSWORD", ""),
         "database": os.environ.get("MYSQL_DATABASE", "farmer_updated"),
@@ -147,6 +148,14 @@ def get_db_config():
         "collation": "utf8mb4_unicode_ci",
         "use_unicode": True,
     }
+
+    if config["host"].endswith(".tidbcloud.com"):
+        import certifi
+        config["ssl_ca"] = certifi.where()
+        config["ssl_verify_cert"] = True
+        config["ssl_verify_identity"] = True
+
+    return config
 
 
 def get_db_connection():
